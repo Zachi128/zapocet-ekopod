@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zápočet Ekopod – Databanka &amp; Ostrý test</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title-stack">
+        <button id="homeBtn" class="button button-ghost is-hidden" type="button">Rozcestník</button>
+        <div>
+          <p id="topEyebrow" class="eyebrow">Rozcestník</p>
+          <h1 id="appTitle">Zápočet Ekopod</h1>
+        </div>
+      </div>
+
+      <div id="scorebar" class="scorebar is-hidden" aria-label="Výsledky">
+        <div>
+          <span id="answeredCount">0</span>
+          <small>pokusů</small>
+        </div>
+        <div>
+          <span id="correctCount">0</span>
+          <small>správně</small>
+        </div>
+        <div>
+          <span id="wrongCount">0</span>
+          <small>chyby</small>
+        </div>
+        <div>
+          <span id="successCount">0 %</span>
+          <small>úspěšnost</small>
+        </div>
+      </div>
+    </header>
+
+    <main id="layout" class="layout is-home">
+      <aside id="sidePanel" class="side-panel is-hidden" aria-label="Nastavení testu">
+        <section class="control-block">
+          <h2>Sada otázek</h2>
+          <div id="filterHost" class="segmented" role="tablist" aria-label="Filtr otázek"></div>
+        </section>
+
+        <div class="side-actions">
+          <button id="resetBtn" class="button button-secondary" type="button">Nový test</button>
+          <button id="answersBtn" class="button button-ghost" type="button">Přehled odpovědí</button>
+        </div>
+
+        <div id="progressSavePanel" class="local-progress"></div>
+
+        <dl id="sourceList" class="source-list"></dl>
+      </aside>
+
+      <section id="quizPanel" class="quiz-panel" aria-live="polite">
+        <div id="quizHead" class="quiz-head is-hidden">
+          <div>
+            <p id="questionMeta" class="eyebrow">Otázka</p>
+            <h2 id="questionCounter">0 / 0</h2>
+          </div>
+          <span id="sourceBadge" class="badge">PDF</span>
+        </div>
+
+        <div id="progressTrack" class="progress-track is-hidden" aria-hidden="true">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div id="questionHost" class="question-host"></div>
+
+        <div id="navRow" class="nav-row is-hidden">
+          <button id="prevBtn" class="button button-ghost" type="button">Předchozí otázka</button>
+          <button id="skipBtn" class="button button-primary" type="button">Přeskočit otázku</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="previousModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="previousModalTitle">
+      <div class="modal-backdrop" data-close-previous></div>
+      <article id="previousModalPanel" class="modal-panel" tabindex="-1">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Kontrola</p>
+            <h2 id="previousModalTitle">Předchozí otázka</h2>
+          </div>
+          <button id="previousCloseBtn" class="button button-ghost modal-close" type="button">Zavřít</button>
+        </div>
+        <div id="previousModalBody" class="modal-body"></div>
+      </article>
+    </div>
+
+    <script src="data/01-aktiva-pasiva-1.js"></script>
+    <script src="data/02-aktiva-pasiva-2.js"></script>
+    <script src="data/03-rozvaha.js"></script>
+    <script src="data/04-zmeny-rozvahovych-polozek.js"></script>
+    <script src="data/05-nepusobive-operace.js"></script>
+    <script src="data/06-pusobive-operace.js"></script>
+    <script src="data/07-ucetni-zaverka.js"></script>
+    <script src="data/08-vysledek-hospodareni.js"></script>
+    <script src="data/09-uctovani-dph.js"></script>
+    <script src="data/10-dlouhodoby-majetek.js"></script>
+    <script src="data/11-nakoupene-zasoby.js"></script>
+    <script src="data/12-vlastni-zasoby.js"></script>
+    <script src="data/13-zamestnanci.js"></script>
+    <script src="data/14-doklady.js"></script>
+    <script src="data/15-souhrn.js"></script>
+    <script src="ostry-test.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
