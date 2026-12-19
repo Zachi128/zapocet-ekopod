@@ -230,6 +230,7 @@
   }
 
   function shuffledOptionOrder(question) {
+    if (question.preserveOrder) return question.options.map((option) => option.letter);
     return shuffled(question.options).map((option) => option.letter);
   }
 

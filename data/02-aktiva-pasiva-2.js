@@ -32,7 +32,7 @@ window.EXAM_SUBJECTS.push({
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Dospělá zvířata a jejich skupiny",
+      "prompt": "Dospělá zvířata a jejich skupiny",
       "options": [
         {
           "key": "a",
@@ -44,14 +44,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-02",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Budovy, stavby a haly bez ohledu na výši ocenění",
+      "prompt": "Budovy, stavby a haly bez ohledu na výši ocenění",
       "options": [
         {
           "key": "a",
@@ -63,14 +64,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-03",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Závazky vůči zaměstnancům",
+      "prompt": "Závazky vůči zaměstnancům",
       "options": [
         {
           "key": "a",
@@ -82,14 +84,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-04",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Polotovar",
+      "prompt": "Polotovar",
       "options": [
         {
           "key": "a",
@@ -101,14 +104,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-05",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Výsledek hospodaření minulých let - neuhrazená ztráta minulých let",
+      "prompt": "Výsledek hospodaření minulých let - neuhrazená ztráta minulých let",
       "options": [
         {
           "key": "a",
@@ -120,14 +124,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-06",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Termínované vklady na dobu delší než 1 rok",
+      "prompt": "Termínované vklady na dobu delší než 1 rok",
       "options": [
         {
           "key": "a",
@@ -139,14 +144,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-07",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Majetkové cenné papíry, které jsou zakoupené za účelem obchodování s nimi v době kratší než 1 rok",
+      "prompt": "Majetkové cenné papíry, které jsou zakoupené za účelem obchodování s nimi v době kratší než 1 rok",
       "options": [
         {
           "key": "a",
@@ -158,14 +164,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-08",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Dlouhodobé bankovní úvěry",
+      "prompt": "Dlouhodobé bankovní úvěry",
       "options": [
         {
           "key": "a",
@@ -177,14 +184,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-09",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Goodwill",
+      "prompt": "Goodwill",
       "options": [
         {
           "key": "a",
@@ -196,14 +204,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-10",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Výdaje příštích období",
+      "prompt": "Výdaje příštích období",
       "options": [
         {
           "key": "a",
@@ -215,14 +224,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-11",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Náklady příštích období",
+      "prompt": "Náklady příštích období",
       "options": [
         {
           "key": "a",
@@ -234,14 +244,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-12",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Závazky vůči dodavateli",
+      "prompt": "Závazky vůči dodavateli",
       "options": [
         {
           "key": "a",
@@ -253,14 +264,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-13",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Ostatní pohledávky",
+      "prompt": "Ostatní pohledávky",
       "options": [
         {
           "key": "a",
@@ -272,14 +284,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-14",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Dlouhodobé cenné papíry",
+      "prompt": "Dlouhodobé cenné papíry",
       "options": [
         {
           "key": "a",
@@ -291,14 +304,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-15",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Software",
+      "prompt": "Software",
       "options": [
         {
           "key": "a",
@@ -310,14 +324,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-16",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Mladá chovná zvířata a jejich skupiny",
+      "prompt": "Mladá chovná zvířata a jejich skupiny",
       "options": [
         {
           "key": "a",
@@ -329,14 +344,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-17",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Pohledávky z obchodních vztahů",
+      "prompt": "Pohledávky z obchodních vztahů",
       "options": [
         {
           "key": "a",
@@ -348,14 +364,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-18",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Pokladna",
+      "prompt": "Pokladna",
       "options": [
         {
           "key": "a",
@@ -367,14 +384,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-19",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Vklady na bankovních účtech",
+      "prompt": "Vklady na bankovních účtech",
       "options": [
         {
           "key": "a",
@@ -386,14 +404,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-20",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Krátkodobé závazky",
+      "prompt": "Krátkodobé závazky",
       "options": [
         {
           "key": "a",
@@ -405,14 +424,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-21",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Materiál na skladě - je určen ke spotřebě uvnitř podniku",
+      "prompt": "Materiál na skladě - je určen ke spotřebě uvnitř podniku",
       "options": [
         {
           "key": "a",
@@ -424,14 +444,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-22",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Ostatní závazky vůči zaměstnancům",
+      "prompt": "Ostatní závazky vůči zaměstnancům",
       "options": [
         {
           "key": "a",
@@ -443,14 +464,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-23",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Pohledávky za zaměstnanci",
+      "prompt": "Pohledávky za zaměstnanci",
       "options": [
         {
           "key": "a",
@@ -462,14 +484,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": false
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-24",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Výsledek hospodaření běžného účetního období - zisk běžného účetního období",
+      "prompt": "Výsledek hospodaření běžného účetního období - zisk běžného účetního období",
       "options": [
         {
           "key": "a",
@@ -481,14 +504,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-25",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Sociální fond (fond tvořený ze zisku)",
+      "prompt": "Sociální fond (fond tvořený ze zisku)",
       "options": [
         {
           "key": "a",
@@ -500,14 +524,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-26",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Rezervy",
+      "prompt": "Rezervy",
       "options": [
         {
           "key": "a",
@@ -519,14 +544,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-27",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Základní kapitál",
+      "prompt": "Základní kapitál",
       "options": [
         {
           "key": "a",
@@ -538,14 +564,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-28",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Zákonný rezervní fond (fond tvořený ze zisku)",
+      "prompt": "Zákonný rezervní fond (fond tvořený ze zisku)",
       "options": [
         {
           "key": "a",
@@ -557,14 +584,15 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     },
     {
       "id": "ap2-29",
       "type": "choice",
       "category": "classification",
       "source": "2. aktiva a pasiva.pdf",
-      "prompt": "Zapište, zda uvedená rozvahová položka je aktivum či pasivum: Závazky vůči finančnímu úřadu",
+      "prompt": "Závazky vůči finančnímu úřadu",
       "options": [
         {
           "key": "a",
@@ -576,7 +604,8 @@ window.EXAM_SUBJECTS.push({
           "text": "pasivum",
           "correct": true
         }
-      ]
+      ],
+      "preserveOrder": true
     }
   ]
 });
