@@ -428,11 +428,14 @@
     setHidden(elements.scorebar, false);
   }
 
-  function renderHome() {
+  function renderHome(fromPopState = false) {
     clearPendingAdvance();
     closePreviousModal();
     state.view = 'home';
     state.mode = 'practice';
+    if (!fromPopState && window.location.hash && window.location.hash !== '#') {
+      history.pushState({ view: 'home' }, '', '#');
+    }
     updateHeader();
     elements.layout.classList.add('is-home');
     setHidden(elements.sidePanel, true);
@@ -460,7 +463,7 @@
       </section>
     `;
 
-    elements.questionHost.querySelector('#startSharpTestBtn')?.addEventListener('click', startSharpTest);
+    elements.questionHost.querySelector('#startSharpTestBtn')?.addEventListener('click', () => startSharpTest());
 
     elements.questionHost.querySelectorAll('[data-subject]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -470,11 +473,14 @@
     });
   }
 
-  function startSharpTest() {
+  function startSharpTest(options = {}) {
     clearPendingAdvance();
     closePreviousModal();
     state.view = 'sharp-test';
     state.subject = null;
+    if (!options.fromPopState) {
+      history.pushState({ view: 'sharp-test' }, '', '#ostry-test');
+    }
     updateHeader();
     elements.layout.classList.add('is-home');
     setHidden(elements.sidePanel, true);
@@ -482,7 +488,7 @@
     setHidden(elements.progressTrack, true);
     setHidden(elements.navRow, true);
     if (window.OSTRY_TEST) {
-      window.OSTRY_TEST.renderSharpTestView(elements.questionHost, subjects, renderHome);
+      window.OSTRY_TEST.renderSharpTestView(elements.questionHost, subjects, () => renderHome());
     }
   }
 
@@ -516,10 +522,13 @@
     `;
   }
 
-  function startSubject(subjectId) {
+  function startSubject(subjectId, options = {}) {
     const subject = subjects.find((candidate) => candidate.id === subjectId);
     if (!subject) return;
 
+    if (!options.fromPopState) {
+      history.pushState({ view: 'quiz', subjectId }, '', `#${subjectId}`);
+    }
     state.view = 'quiz';
     state.subject = subject;
     state.filter = subject.sets[0]?.id || 'all';
@@ -1249,7 +1258,7 @@
     `;
   }
 
-  elements.homeBtn.addEventListener('click', renderHome);
+  elements.homeBtn.addEventListener('click', () => renderHome());
   elements.resetBtn.addEventListener('click', startNewTest);
   elements.answersBtn.addEventListener('click', showAnswerOverview);
   elements.prevBtn.addEventListener('click', openPreviousModal);
@@ -1262,5 +1271,35 @@
     if (event.key === 'Escape' && !elements.previousModal.classList.contains('is-hidden')) closePreviousModal();
   });
 
-  renderHome();
+  window.addEventListener('popstate', (event) => {
+    const navState = event.state;
+    if (navState?.view === 'quiz' && navState.subjectId) {
+      startSubject(navState.subjectId, { fromPopState: true });
+      return;
+    }
+    if (navState?.view === 'sharp-test') {
+      startSharpTest({ fromPopState: true });
+      return;
+    }
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash === 'ostry-test') {
+      startSharpTest({ fromPopState: true });
+      return;
+    }
+    if (hash && subjects.some((s) => s.id === hash)) {
+      startSubject(hash, { fromPopState: true });
+      return;
+    }
+    renderHome(true);
+  });
+
+  history.replaceState({ view: 'home' }, '', window.location.hash || '#');
+  const initialHash = window.location.hash.replace(/^#/, '');
+  if (initialHash === 'ostry-test') {
+    startSharpTest({ fromPopState: true });
+  } else if (initialHash && subjects.some((s) => s.id === initialHash)) {
+    startSubject(initialHash, { fromPopState: true });
+  } else {
+    renderHome(true);
+  }
 })();
