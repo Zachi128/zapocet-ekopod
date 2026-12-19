@@ -1034,9 +1034,13 @@
     });
 
     textarea.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || event.shiftKey || revealed) return;
+      if (event.key !== 'Enter' || event.shiftKey) return;
       event.preventDefault();
-      revealAnswer();
+      if (revealed) {
+        submitOpenResult(true);
+      } else {
+        revealAnswer();
+      }
     });
 
     elements.questionHost.querySelector('#revealAnswerBtn').addEventListener('click', revealAnswer);
@@ -1055,11 +1059,13 @@
           submitOpenResult(false);
         }
 
-        if (event.key === 'ArrowRight') {
+        if (event.key === 'ArrowRight' || (event.key === 'Enter' && !event.shiftKey && event.target?.dataset?.openResult !== 'false')) {
           event.preventDefault();
           submitOpenResult(true);
         }
       };
+    } else {
+      elements.questionHost.onkeydown = null;
     }
   }
 
