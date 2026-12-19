@@ -958,6 +958,27 @@
       .join('; ');
   }
 
+  function renderQuestionTable(question) {
+    if (!question?.table?.rows?.length) return '';
+    const headers = question.table.headers || [];
+    const rows = question.table.rows || [];
+    return `
+      <div class="balance-table-wrap">
+        <table class="balance-table">
+          ${headers.length ? `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>` : ''}
+          <tbody>
+            ${rows
+              .map((row) => {
+                const isTotal = String(row[0] || '').toLowerCase() === 'součet';
+                return `<tr class="${isTotal ? 'is-total' : ''}">${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderOpen(question) {
     const answer = state.currentAnswer || {
       type: 'open',
@@ -983,6 +1004,7 @@
     elements.questionHost.innerHTML = `
       <article>
         <h3 class="question-title">${escapeHtml(question.prompt)}</h3>
+        ${renderQuestionTable(question)}
         <textarea id="openAnswer" class="open-answer" placeholder="Moje odpověď">${escapeHtml(answer.text || '')}</textarea>
         <div class="answer-row">
           <button id="revealAnswerBtn" class="button button-soft" type="button" ${revealed ? 'disabled' : ''}>

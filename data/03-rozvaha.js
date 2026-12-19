@@ -38,7 +38,18 @@ window.EXAM_SUBJECTS.push({
     },
     {
       id: 'roz-04', type: 'open', category: 'calc', source: '3. rozvaha, rozvahové položky.pdf',
-      prompt: '2 (B): Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DNM 500 000, Zboží 350 000, Běžný účet 100 000, Pohledávky za zaměstnanci 40 000, Ceniny 10 000.\nPasiva: Základní kapitál ???, Výsledek hospodaření - ztráta -80 000, Závazky vůči dodavateli 120 000, Závazky vůči finančnímu úřadu 80 000, Závazky vůči zaměstnancům 200 000.',
+      prompt: '2 (B): Dopočítejte hodnotu položky Základní kapitál v následující rozvaze (uveďte prosté číslo bez mezer a bez zkratky Kč; např.: 200000).',
+      table: {
+        headers: ['Položky aktiv', 'Kč', 'Položky pasiv', 'Kč'],
+        rows: [
+          ['DNM', '500 000', 'Základní kapitál', '???'],
+          ['Zboží', '350 000', 'Výsledek hospodaření - ztráta', '- 80 000'],
+          ['Běžný účet', '100 000', 'Závazky vůči dodavatelů', '120 000'],
+          ['Pohledávky za zaměstnanci', '40 000', 'Závazky vůči finančnímu úřadu', '80 000'],
+          ['Ceniny', '10 000', 'Závazky vůči zaměstnancům', '200 000'],
+          ['Součet', '', 'Součet', ''],
+        ],
+      },
       answer: '680000',
     },
     {
@@ -70,17 +81,50 @@ window.EXAM_SUBJECTS.push({
     },
     {
       id: 'roz-08', type: 'open', category: 'calc', source: '3. rozvaha, rozvahové položky.pdf',
-      prompt: '1 (A): Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DHM 1 000 000, Materiál 200 000, Pokladna 30 000, Pohledávky za odběrateli 120 000, Cenné papíry krátkodobé 300 000.\nPasiva: Základní kapitál ???, Výsledek hospodaření - zisk +100 000, Závazky vůči dodavatelů 30 000, Závazky vůči finančnímu úřadu 80 000, Bankovní úvěr 400 000.',
+      prompt: '1 (A): Dopočítejte hodnotu položky Základní kapitál v následující rozvaze (uveďte prosté číslo bez mezer a bez zkratky Kč; např.: 200000).',
+      table: {
+        headers: ['Položky aktiv', 'Kč', 'Položky pasiv', 'Kč'],
+        rows: [
+          ['DHM', '1 000 000', 'Základní kapitál', '???'],
+          ['Materiál', '200 000', 'Výsledek hospodaření - zisk', '+ 100 000'],
+          ['Pokladna', '30 000', 'Závazky vůči dodavatelů', '30 000'],
+          ['Pohledávky za odběrateli', '120 000', 'Závazky vůči finančnímu úřadu', '80 000'],
+          ['Cenné papíry krátkodobé', '300 000', 'Bankovní úvěr', '400 000'],
+          ['Součet', '', 'Součet', ''],
+        ],
+      },
       answer: '1040000',
     },
     {
       id: 'roz-09', type: 'open', category: 'calc', source: '3. rozvaha, rozvahové položky.pdf',
-      prompt: '1 (B): Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DNM 500 000, Zboží 350 000, Běžný účet 100 000, Pohledávky za zaměstnanci 40 000, Ceniny 10 000.\nPasiva: Základní kapitál ???, Výsledek hospodaření - zisk +80 000, Závazky vůči dodavateli 120 000, Závazky vůči finančnímu úřadu 80 000, Závazky vůči zaměstnancům 200 000.',
+      prompt: '1 (B): Dopočítejte hodnotu položky Základní kapitál v následující rozvaze (uveďte prosté číslo bez mezer a bez zkratky Kč; např.: 200000).',
+      table: {
+        headers: ['Položky aktiv', 'Kč', 'Položky pasiv', 'Kč'],
+        rows: [
+          ['DNM', '500 000', 'Základní kapitál', '???'],
+          ['Zboží', '350 000', 'Výsledek hospodaření - zisk', '+ 80 000'],
+          ['Běžný účet', '100 000', 'Závazky vůči dodavatelů', '120 000'],
+          ['Pohledávky za zaměstnanci', '40 000', 'Závazky vůči finančnímu úřadu', '80 000'],
+          ['Ceniny', '10 000', 'Závazky vůči zaměstnancům', '200 000'],
+          ['Součet', '', 'Součet', ''],
+        ],
+      },
       answer: '520000',
     },
     {
       id: 'roz-10', type: 'open', category: 'calc', source: '3. rozvaha, rozvahové položky.pdf',
-      prompt: '1 (A): Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DHM 1 000 000, Materiál 200 000, Pokladna 30 000, Pohledávky za odběrateli 120 000, Cenné papíry krátkodobé 300 000.\nPasiva: Základní kapitál ???, Výsledek hospodaření - ztráta -100 000, Závazky vůči dodavatelů 30 000, Závazky vůči finančnímu úřadu 80 000, Bankovní úvěr 400 000.',
+      prompt: '1 (A): Dopočítejte hodnotu položky Základní kapitál v následující rozvaze (uveďte prosté číslo bez mezer a bez zkratky Kč; např.: 200000).',
+      table: {
+        headers: ['Položky aktiv', 'Kč', 'Položky pasiv', 'Kč'],
+        rows: [
+          ['DHM', '1 000 000', 'Základní kapitál', '???'],
+          ['Materiál', '200 000', 'Výsledek hospodaření - ztráta', '- 100 000'],
+          ['Pokladna', '30 000', 'Závazky vůči dodavatelů', '30 000'],
+          ['Pohledávky za odběrateli', '120 000', 'Závazky vůči finančnímu úřadu', '80 000'],
+          ['Cenné papíry krátkodobé', '300 000', 'Bankovní úvěr', '400 000'],
+          ['Součet', '', 'Součet', ''],
+        ],
+      },
       answer: '1240000',
     },
     {

@@ -291,7 +291,7 @@
               ? `Doprava nakupovaného ${isGoods ? 'zboží' : 'materiálu'} placená v hotovosti ${transport} Kč (výdajový pokladní doklad, neplátce DPH).`
               : `Přijatá faktura za dopravu nakupovaného ${isGoods ? 'zboží' : 'materiálu'} externím dopravcem ${transport} Kč (přijatá faktura, neplátce DPH).`,
           type: 'entry',
-          answer: `${isGoods ? 'Pořízení zboží' : 'Pořízení materiálu'} / ${ownTransport ? 'Aktivace vnitropodnikových služeb' : isCashTransport ? 'Pokladna' : 'Dodavatelé'}`,
+          answer: `${isGoods ? 'Pořízení zboží' : 'Pořízení materiálu'} / ${ownTransport ? 'Aktivace VP služeb' : isCashTransport ? 'Pokladna' : 'Dodavatelé'}`,
           trapWhy: ownTransport ? 'Vlastní doprava = Aktivace.' : 'Doprava do pořizovací ceny.',
           source: '11. nakoupené zásoby.pdf',
           explanation: 'Doprava vstupuje do pořizovací ceny na MD účtu Pořízení.',
@@ -445,7 +445,17 @@
       type: 'open',
       category: 'calc',
       source: '3. rozvaha, rozvahové položky.pdf',
-      prompt: `Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DHM ${fmtNum(dhm)}, Materiál ${fmtNum(mat)}, Běžný účet ${fmtNum(bu)}, Pohledávky za odběrateli ${fmtNum(poh)}.\nPasiva: Základní kapitál ???, Výsledek hospodaření (${isProfit ? 'zisk' : 'ztráta'}) ${vh > 0 ? '+' : ''}${fmtNum(vh)}, Dodavatelé ${fmtNum(dod)}, Bankovní úvěr ${fmtNum(uver)}.`,
+      prompt: 'Dopočítejte hodnotu položky Základní kapitál v následující rozvaze (uveďte prosté číslo bez mezer a bez zkratky Kč; např.: 200000).',
+      table: {
+        headers: ['Položky aktiv', 'Kč', 'Položky pasiv', 'Kč'],
+        rows: [
+          ['DHM', fmtNum(dhm), 'Základní kapitál', '???'],
+          ['Materiál', fmtNum(mat), `Výsledek hospodaření - ${isProfit ? 'zisk' : 'ztráta'}`, `${vh > 0 ? '+ ' : '- '}${fmtNum(Math.abs(vh))}`],
+          ['Běžný účet', fmtNum(bu), 'Závazky vůči dodavatelům', fmtNum(dod)],
+          ['Pohledávky za odběrateli', fmtNum(poh), 'Bankovní úvěr', fmtNum(uver)],
+          ['Součet', '', 'Součet', ''],
+        ],
+      },
       answer: String(zk),
       trapWhy: isProfit ? 'Zisk snižuje nutný ZK.' : 'Ztráta zvyšuje nutný ZK.',
     });
@@ -575,8 +585,15 @@
     if (!user) return { ok: false, formalWarning: 'Nevyplněno.' };
     if (user === expected) return { ok: true, formalWarning: '' };
 
-    const canonicalUser = stripDiacritics(user.toLowerCase()).replace(/\s*\/\s*/g, ' / ').replace(/\s*,\s*/g, ', ');
-    const canonicalExpected = stripDiacritics(expected.toLowerCase()).replace(/\s*\/\s*/g, ' / ').replace(/\s*,\s*/g, ', ');
+    const canonicalUser = stripDiacritics(user.toLowerCase())
+      .replace(/\s*\/\s*/g, ' / ')
+      .replace(/\s*,\s*/g, ', ')
+      .replace(/\baktivace vnitropodnikových služeb\b/g, 'aktivace vp sluzeb')
+      .replace(/\baktivace vnitropodnikovych sluzeb\b/g, 'aktivace vp sluzeb');
+    const canonicalExpected = stripDiacritics(expected.toLowerCase())
+      .replace(/\s*\/\s*/g, ' / ')
+      .replace(/\s*,\s*/g, ', ')
+      .replace(/\baktivace vnitropodnikovych sluzeb\b/g, 'aktivace vp sluzeb');
 
     if (canonicalUser === canonicalExpected) {
       const warnings = [];
@@ -855,6 +872,10 @@
           controlHtml = `<input class="sharp-input" type="text" name="${name}" value="${escapeHtml(val || '')}" placeholder="${placeholder}" />`;
         }
 
+        const tableHtml = q.table?.rows?.length
+          ? `<div class="balance-table-wrap"><table class="balance-table"><thead><tr>${q.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${q.table.rows.map((row) => `<tr class="${String(row[0] || '').toLowerCase() === 'součet' ? 'is-total' : ''}">${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+          : '';
+
         return `
           <article class="sharp-item">
             <div class="sharp-item-head">
@@ -862,6 +883,7 @@
               <span class="muted">${escapeHtml(q.source)}</span>
             </div>
             <p class="sharp-prompt">${highlightDecisiveTerms(q.prompt)}</p>
+            ${tableHtml}
             ${controlHtml}
           </article>
         `;

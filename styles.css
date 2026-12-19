@@ -1024,3 +1024,44 @@ h2 {
   color: #b43c3c;
   font-weight: 700;
 }
+
+
+/* Tabulka rozvahy */
+.balance-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.balance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  font-size: 0.95rem;
+}
+
+.balance-table th,
+.balance-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.balance-table th {
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.balance-table th:nth-child(2),
+.balance-table th:nth-child(4),
+.balance-table td:nth-child(2),
+.balance-table td:nth-child(4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.balance-table tr.is-total td {
+  font-weight: 700;
+  background: var(--bg);
+}
