@@ -17,12 +17,26 @@
     return copy;
   }
 
+  function pick(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
+  }
+
+  function fmtNum(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
   function highlightDecisiveTerms(text) {
     let html = escapeHtml(text);
     const terms = [
       'Plátce DPH',
       'plátce DPH',
       'neplátce DPH',
+      'Neplátce DPH',
       'způsobem A',
       'způsobem B',
       'způsobu A',
@@ -34,6 +48,7 @@
       'bez vedlejších výdajů',
       'bez souvisejících výdajů',
       'vlastní autodopravou',
+      'externím dopravcem',
       'v rámci norem přirozených úbytků',
       'nad rámec norem přirozených úbytků',
       '1\\. krok prodeje',
@@ -43,97 +58,274 @@
       'výdajový pokladní doklad',
       'příjmový pokladní doklad',
       'vnitřní účetní doklad',
+      'výpis z běžného účtu',
       'skladová výdejka',
       'skladová příjemka',
-      've snížené sazbě',
-      'v základní sazbě',
+      've snížené sazbě \\(12 %\\)',
+      'v základní sazbě \\(21 %\\)',
       'stranu MD',
       'straně MD',
       'stranu D',
       'straně D',
       'straně DAL',
       'straně MÁ DÁTI',
+      'za hotové',
+      'na fakturu',
+      'z běžného účtu',
     ];
     const pattern = new RegExp(`(${terms.join('|')})`, 'g');
     html = html.replace(pattern, '<strong>$1</strong>');
     return html.replaceAll('\n', '<br />');
   }
 
-  function pickBlockPositions() {
-    // 3 non-adjacent positions from 1..25, not all at the start, at least one in 13..25
+  function pickBlockPositions(totalItems = 25) {
+    const half = Math.ceil(totalItems / 2);
     for (let attempt = 0; attempt < 500; attempt += 1) {
-      const candidates = shuffle(Array.from({ length: 25 }, (_, i) => i + 1)).slice(0, 3).sort((a, b) => a - b);
+      const candidates = shuffle(Array.from({ length: totalItems }, (_, i) => i + 1)).slice(0, 3).sort((a, b) => a - b);
       const [p1, p2, p3] = candidates;
       if (p2 - p1 < 2 || p3 - p2 < 2) continue;
-      if (p3 < 13) continue;
+      if (p3 < half) continue;
       if (p1 <= 3 && p2 <= 6 && p3 <= 9) continue;
       return candidates;
     }
-    return [4, 11, 19];
+    return [4, Math.floor(totalItems / 2), totalItems - 4];
   }
 
-  function buildBlock1(allQuestions) {
-    const pool = allQuestions.filter((q) => q.blockGroup === 'blok1');
-    const trues = shuffle(pool.filter((q) => q.options.find((o) => o.correct)?.text === 'Pravda'));
-    const falses = shuffle(pool.filter((q) => q.options.find((o) => o.correct)?.text === 'Nepravda'));
-    const trueCount = Math.random() < 0.5 ? 2 : 3;
-    const falseCount = 5 - trueCount;
-    const chosen = shuffle([...trues.slice(0, trueCount), ...falses.slice(0, falseCount)]);
+  // --- Dynamic generators grounded strictly in the 14 PDFs ---
+
+  function generateDynamicBalanceChangeStatements() {
+    const activeAccounts = [
+      'Pokladna', 'Běžný účet', 'Odběratelé', 'Materiál na skladě',
+      'Zboží na skladě', 'Výrobky', 'Hmotné movité věci', 'Software',
+      'Pozemky', 'Pohledávky za zaměstnanci', 'Dospělá zvířata', 'Nedokončená výroba',
+    ];
+    const passiveAccounts = [
+      'Dodavatelé', 'Základní kapitál', 'Rezervní fond', 'Dlouhodobé úvěry',
+      'Zaměstnanci', 'Závazky vůči finančnímu úřadu', 'Dlouhodobé závazky', 'Jiné závazky',
+    ];
+
+    const scenarios = [
+      () => {
+        const acc = pick(activeAccounts);
+        const isTrue = Math.random() < 0.5;
+        const side = isTrue ? 'MD' : 'D';
+        return {
+          prompt: `Přírůstek na účtu ${acc} se účtuje na stranu ${side} účtu.`,
+          answer: isTrue ? 'ANO' : 'NE',
+          trapWhy: isTrue ? 'Aktivum roste na MD.' : 'Aktivum roste na MD, ne na D.',
+        };
+      },
+      () => {
+        const acc = pick(activeAccounts);
+        const isTrue = Math.random() < 0.5;
+        const side = isTrue ? 'D' : 'MD';
+        return {
+          prompt: `Úbytek na účtu ${acc} se účtuje na stranu ${side} účtu.`,
+          answer: isTrue ? 'ANO' : 'NE',
+          trapWhy: isTrue ? 'Aktivum klesá na D.' : 'Aktivum klesá na D, ne na MD.',
+        };
+      },
+      () => {
+        const acc = pick(passiveAccounts);
+        const isTrue = Math.random() < 0.5;
+        const side = isTrue ? 'D' : 'MD';
+        return {
+          prompt: `Přírůstek na účtu ${acc} se účtuje na stranu ${side} účtu.`,
+          answer: isTrue ? 'ANO' : 'NE',
+          trapWhy: isTrue ? 'Pasivum roste na D.' : 'Pasivum roste na D, ne na MD.',
+        };
+      },
+      () => {
+        const acc = pick(passiveAccounts);
+        const isTrue = Math.random() < 0.5;
+        const side = isTrue ? 'MD' : 'D';
+        return {
+          prompt: `Úbytek na účtu ${acc} se účtuje na stranu ${side} účtu.`,
+          answer: isTrue ? 'ANO' : 'NE',
+          trapWhy: isTrue ? 'Pasivum klesá na MD.' : 'Pasivum klesá na MD, ne na D.',
+        };
+      },
+      () => {
+        const isAsset = Math.random() < 0.5;
+        const acc = isAsset ? pick(activeAccounts) : pick(passiveAccounts);
+        const isTrue = Math.random() < 0.5;
+        const side = isAsset ? (isTrue ? 'MD' : 'D') : (isTrue ? 'D' : 'MD');
+        return {
+          prompt: `Počáteční stav na účtu ${acc} se uvádí na stranu ${side} účtu.`,
+          answer: isTrue ? 'ANO' : 'NE',
+          trapWhy: isAsset ? 'Počáteční stav aktiva je na MD.' : 'Počáteční stav pasiva je na D.',
+        };
+      },
+    ];
+
+    // Ensure mix of at least 2 ANO and 2 NE
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const picked = [];
+      const seen = new Set();
+      while (picked.length < 5) {
+        const item = pick(scenarios)();
+        if (!seen.has(item.prompt)) {
+          seen.add(item.prompt);
+          picked.push(item);
+        }
+      }
+      const yesCount = picked.filter((x) => x.answer === 'ANO').length;
+      if (yesCount >= 2 && yesCount <= 3) return picked;
+    }
+    return scenarios.slice(0, 5).map((fn) => fn());
+  }
+
+  function buildBlock1() {
+    const items = generateDynamicBalanceChangeStatements();
     return {
       kind: 'block',
       blockType: 'blok1',
       title: 'Blok 1 – Změny rozvahových položek (ANO / NE ke konkrétním situacím)',
       instruction: 'Určete pravdivost následujících 5 tvrzení o účtování na straně MD a D.',
-      subquestions: chosen.map((q, idx) => ({
+      subquestions: items.map((item, idx) => ({
         letter: String.fromCharCode(97 + idx),
-        prompt: q.prompt.replace(/^\d+\s*\([AB]\)\s*\d+:\s*/i, ''),
+        prompt: item.prompt,
         type: 'boolean',
-        answer: q.options.find((o) => o.correct)?.text === 'Pravda' ? 'ANO' : 'NE',
-        source: q.source,
+        answer: item.answer,
+        trapWhy: item.trapWhy,
+        source: '4. změny rozvahových položek.pdf',
         explanation: 'Aktivní účty mají počáteční stav a přírůstky na MD, úbytky na D. Pasivní účty mají počáteční stav a přírůstky na D, úbytky na MD.',
       })),
     };
   }
 
-  function buildBlock2(allQuestions) {
-    const chains = ['blok2-zbozi', 'blok2-material', 'blok2-sklizen', 'blok2-zvirata'];
-    const pickedChain = chains[Math.floor(Math.random() * chains.length)];
-    const steps = allQuestions
-      .filter((q) => q.blockGroup === pickedChain)
-      .sort((a, b) => (a.stepOrder || 0) - (b.stepOrder || 0))
-      .slice(0, 5);
+  function buildBlock2() {
+    const mode = pick(['zbozi', 'material', 'dhm']);
+    if (mode === 'dhm') {
+      const asset = pick(['obráběcí stroj', 'vysokozdvižný vozík', 'balicí linku', 'služební dodávku', 'traktor']);
+      const price = randInt(120, 650, 10) * 1000;
+      const transport = randInt(5, 25, 5) * 1000;
+      const ownTransport = Math.random() < 0.5;
+      const annualDep = Math.round((price + transport) / 5);
+      return {
+        kind: 'block',
+        blockType: 'blok2',
+        title: 'Blok 2 – Vícekrokový postup: pořízení a zařazení dlouhodobého majetku',
+        instruction: 'Zaúčtujte navazující kroky ve tvaru MD / D (u výpočtu napište číslo bez Kč).',
+        subquestions: [
+          {
+            letter: 'a',
+            prompt: `Nákup majetku (${asset}) od dodavatele na fakturu za ${fmtNum(price)} Kč (přijatá faktura, neplátce DPH).`,
+            type: 'entry',
+            answer: 'Pořízení DHM / Dodavatelé',
+            trapWhy: 'Pořízení přes kalkulační účet.',
+            source: '10. dlouhodobý majetek.pdf',
+            explanation: 'Při pořízení s vedlejšími náklady se cena účtuje na kalkulační účet Pořízení DHM.',
+          },
+          {
+            letter: 'b',
+            prompt: ownTransport
+              ? `Zaúčtování dopravy majetku (${asset}) vlastní autodopravou ve výši ${fmtNum(transport)} Kč (vnitřní účetní doklad).`
+              : `Přijatá faktura za dopravu majetku (${asset}) externím dopravcem ve výši ${fmtNum(transport)} Kč (přijatá faktura, neplátce DPH).`,
+            type: 'entry',
+            answer: ownTransport ? 'Pořízení DHM / Aktivace VP služeb' : 'Pořízení DHM / Dodavatelé',
+            trapWhy: ownTransport ? 'Vlastní doprava = aktivace.' : 'Externí doprava = Dodavatelé.',
+            source: '10. dlouhodobý majetek.pdf',
+            explanation: 'Vedlejší náklady pořízení vstupují do Pořízení DHM; vlastní doprava se účtuje proti výnosovému účtu Aktivace VP služeb.',
+          },
+          {
+            letter: 'c',
+            prompt: `Zařazení majetku (${asset}) do užívání v podniku (vnitřní účetní doklad).`,
+            type: 'entry',
+            answer: 'HMV / Pořízení DHM',
+            trapWhy: 'Zařazení vyprázdní Pořízení DHM.',
+            source: '10. dlouhodobý majetek.pdf',
+            explanation: 'Při zařazení se pořizovací cena převede z Pořízení DHM na majetkový účet HMV.',
+          },
+          {
+            letter: 'd',
+            prompt: `Určete pořizovací cenu, ve které byl majetek zařazen do užívání (${fmtNum(price)} Kč + ${fmtNum(transport)} Kč, bez mezer a bez Kč).`,
+            type: 'number',
+            answer: String(price + transport),
+            trapWhy: 'Pořizovací cena = cena + doprava.',
+            source: '10. dlouhodobý majetek.pdf',
+            explanation: 'Pořizovací cena zahrnuje cenu pořízení a vedlejší náklady spojené s pořízením.',
+          },
+          {
+            letter: 'e',
+            prompt: `Zúčtování ročního účetního odpisu tohoto majetku ve výši ${fmtNum(annualDep)} Kč dle odpisového plánu (vnitřní účetní doklad).`,
+            type: 'entry',
+            answer: 'Odpisy / Oprávky k DHM',
+            trapWhy: 'Odpis snižuje hodnotu přes oprávky.',
+            source: '10. dlouhodobý majetek.pdf',
+            explanation: 'Roční odpis je náklad (MD Odpisy) a kumuluje se na kontraaktivním účtu Oprávky k DHM.',
+          },
+        ],
+      };
+    }
 
-    // Randomize numbers in 2-step inventory acquisition chains so each test has fresh numbers
-    let basePrice = 100 + Math.floor(Math.random() * 8) * 50;
-    let transport = 10 + Math.floor(Math.random() * 5) * 10;
+    const isGoods = mode === 'zbozi';
+    const item = isGoods
+      ? pick(['zahradní nářadí', 'porcelánové sady', 'kancelářské židle', 'cyklistické helmy', 'elektrické konvice'])
+      : pick(['smrkové řezivo', 'krmná směs', 'balicí fólie', 'ocelové profily', 'textilní metráž']);
+    const price = randInt(120, 900, 20);
+    const transport = randInt(10, 90, 10);
+    const ownTransport = Math.random() < 0.5;
+    const isCashTransport = !ownTransport && Math.random() < 0.5;
 
     return {
       kind: 'block',
       blockType: 'blok2',
-      title: 'Blok 2 – Vícekrokový postup účtování (způsob A)',
-      instruction: 'Zaúčtujte navazující kroky ve tvaru MD / D (u výpočtu napište jen číslo).',
-      subquestions: steps.map((q, idx) => {
-        let prompt = q.prompt.replace(/^\d+[a-e]\s*(\(Způsob A\))?:\s*/i, '');
-        let answer = q.answer;
-        if (pickedChain === 'blok2-zbozi' || pickedChain === 'blok2-material') {
-          if (idx === 0) prompt = prompt.replace(/částka \d+\s*Kč/i, `částka ${basePrice} Kč`);
-          if (idx === 1) prompt = prompt.replace(/\d+\s*Kč/, `${transport} Kč`);
-          if (idx === 3) {
-            prompt = `Napište částku (pořizovací cenu), ve které se zásoby převzaly na sklad (${basePrice} Kč + ${transport} Kč doprava, jen číslo bez Kč).`;
-            answer = String(basePrice + transport);
-          }
-        }
-        return {
-          letter: String.fromCharCode(97 + idx),
-          prompt,
-          type: q.category === 'calc' ? 'number' : 'entry',
-          answer,
-          source: q.source,
-          explanation: q.category === 'calc'
-            ? 'Pořizovací cena = cena pořízení + vedlejší náklady spojené s pořízením (např. doprava).'
-            : `Správný účtovací předpis dle účtového rozvrhu je "${answer}".`,
-        };
-      }),
+      title: `Blok 2 – Vícekrokový postup: pořízení a vyskladnění ${isGoods ? 'zboží' : 'materiálu'} (způsob A)`,
+      instruction: 'Zaúčtujte navazující kroky způsobem A ve tvaru MD / D (u výpočtu napište číslo bez Kč).',
+      subquestions: [
+        {
+          letter: 'a',
+          prompt: `Nákup ${isGoods ? 'zboží' : 'materiálu'} (${item}) na fakturu v ceně ${price} Kč (přijatá faktura, neplátce DPH).`,
+          type: 'entry',
+          answer: isGoods ? 'Pořízení zboží / Dodavatelé' : 'Pořízení materiálu / Dodavatelé',
+          trapWhy: 'Způsob A jde přes Pořízení.',
+          source: '11. nakoupené zásoby.pdf',
+          explanation: 'Při způsobu A se nákup účtuje na kalkulační účet Pořízení.',
+        },
+        {
+          letter: 'b',
+          prompt: ownTransport
+            ? `Doprava nakupovaného ${isGoods ? 'zboží' : 'materiálu'} vlastní autodopravou ${transport} Kč (vnitřní účetní doklad).`
+            : isCashTransport
+              ? `Doprava nakupovaného ${isGoods ? 'zboží' : 'materiálu'} placená v hotovosti ${transport} Kč (výdajový pokladní doklad, neplátce DPH).`
+              : `Přijatá faktura za dopravu nakupovaného ${isGoods ? 'zboží' : 'materiálu'} externím dopravcem ${transport} Kč (přijatá faktura, neplátce DPH).`,
+          type: 'entry',
+          answer: `${isGoods ? 'Pořízení zboží' : 'Pořízení materiálu'} / ${ownTransport ? 'Aktivace vnitropodnikových služeb' : isCashTransport ? 'Pokladna' : 'Dodavatelé'}`,
+          trapWhy: ownTransport ? 'Vlastní doprava = Aktivace.' : 'Doprava do pořizovací ceny.',
+          source: '11. nakoupené zásoby.pdf',
+          explanation: 'Doprava vstupuje do pořizovací ceny na MD účtu Pořízení.',
+        },
+        {
+          letter: 'c',
+          prompt: `Příjem nakoupeného ${isGoods ? 'zboží' : 'materiálu'} (${item}) na sklad (skladová příjemka).`,
+          type: 'entry',
+          answer: isGoods ? 'Zboží / Pořízení zboží' : 'Materiál / Pořízení materiálu',
+          trapWhy: 'Příjem na sklad vyprázdní Pořízení.',
+          source: '11. nakoupené zásoby.pdf',
+          explanation: 'Převzetím na sklad se pořizovací cena převede na majetkový účet zásob.',
+        },
+        {
+          letter: 'd',
+          prompt: `Napište částku (pořizovací cenu), ve které se zásoby převzaly na sklad (${price} Kč + ${transport} Kč, bez Kč).`,
+          type: 'number',
+          answer: String(price + transport),
+          trapWhy: 'Součet ceny a dopravy.',
+          source: '11. nakoupené zásoby.pdf',
+          explanation: 'Pořizovací cena = cena pořízení + vedlejší pořizovací náklady.',
+        },
+        {
+          letter: 'e',
+          prompt: isGoods
+            ? `Vyskladnění ${item} ze skladu k prodeji – 1. krok prodeje (skladová výdejka).`
+            : `Vyskladnění ${item} ze skladu do spotřeby ve výrobě (skladová výdejka).`,
+          type: 'entry',
+          answer: isGoods ? 'Prodané zboží / Zboží' : 'Spotřeba materiálu / Materiál',
+          trapWhy: isGoods ? '1. krok prodeje = náklad.' : 'Spotřeba materiálu = náklad.',
+          source: '11. nakoupené zásoby.pdf',
+          explanation: isGoods ? 'Vyskladnění zboží k prodeji snižuje zásobu a tvoří náklad Prodané zboží.' : 'Vyskladnění materiálu do spotřeby tvoří náklad Spotřeba materiálu.',
+        },
+      ],
     };
   }
 
@@ -153,43 +345,206 @@
         prompt: q.prompt.replace(/^\d+[a-e]:\s*/i, ''),
         type: 'boolean',
         answer: q.options.find((o) => o.correct)?.text === 'Pravda' ? 'ANO' : 'NE',
+        trapWhy: 'Teoretické pravidlo z databanky.',
         source: q.source,
-        explanation: 'Ověřte v příslušném okruhu databanky (účetní závěrka, DPH, dlouhodobý majetek, zásoby, zaměstnanci).',
+        explanation: `Ověřte v okruhu "${q.source}".`,
       })),
     };
   }
 
-  function pickRemainingItems(allQuestions) {
-    // Exclude block1 and block2 items so they don't duplicate blocks; keep ~60% (13) procedural/entry and ~40% (9) theory/calc
+  function generateDynamicEntries() {
+    const items = [];
+    const vatFlag = () => Math.random() < 0.5;
+    const goodsItem = pick(['sportovní obuv', 'kuchyňské nože', 'kancelářské potřeby', 'zahradní hadice']);
+    const matItem = pick(['motorová nafta', 'krmná směs', 'balicí papír', 'technický líh']);
+    const dhmItem = pick(['služební automobil', 'vysokozdvižný vozík', 'tiskařský lis', 'traktor']);
+    const serviceItem = pick(['právní poradenství', 'oprava strojního parku', 'vedení účetnictví', 'telekomunikační služby']);
+
+    // 1. Purchase of goods/material (Plátce DPH vs Neplátce DPH, přímo na majetkový účet)
+    const isVat1 = vatFlag();
+    items.push({
+      id: `dyn-e1-${Math.random()}`,
+      type: 'open',
+      category: 'entry',
+      source: isVat1 ? '9. účtování DPH.pdf' : '5. nepůsobivé operace.pdf',
+      prompt: `Nákup materiálu (${matItem}) od dodavatele na fakturu – přímo na majetkový účet bez souvisejících výdajů (přijatá faktura, ${isVat1 ? 'plátce DPH' : 'neplátce DPH'}).`,
+      answer: isVat1 ? 'Materiál, DPH / Dodavatelé' : 'Materiál / Dodavatelé',
+      trapWhy: isVat1 ? 'U plátce DPH na MD jako druhé.' : 'Neplátce o DPH neúčtuje.',
+    });
+
+    // 2. Purchase of DHM directly to asset account (plátce vs neplátce)
+    const isVat2 = vatFlag();
+    const price2 = randInt(250, 950, 50) * 1000;
+    items.push({
+      id: `dyn-e2-${Math.random()}`,
+      type: 'open',
+      category: 'entry',
+      source: isVat2 ? '9. účtování DPH.pdf' : '10. dlouhodobý majetek.pdf',
+      prompt: `Nákup majetku (${dhmItem}) za ${fmtNum(price2)} Kč od dodavatele na fakturu – účtováno přímo na majetkový účet bez souvisejících výdajů (přijatá faktura, ${isVat2 ? 'plátce DPH' : 'neplátce DPH'}).`,
+      answer: isVat2 ? 'HMV, DPH / Dodavatelé' : 'HMV / Dodavatelé',
+      trapWhy: isVat2 ? 'DPH vždy druhé za čárkou.' : 'Přímo na HMV bez Pořízení.',
+    });
+
+    // 3. Sale 2. krok prodeje (faktura vs hotově, plátce vs neplátce)
+    const isVat3 = vatFlag();
+    const isCash3 = Math.random() < 0.5;
+    items.push({
+      id: `dyn-e3-${Math.random()}`,
+      type: 'open',
+      category: 'entry',
+      source: isVat3 ? '9. účtování DPH.pdf' : '6. působivé operace.pdf',
+      prompt: `Prodej zboží (${goodsItem}) zákazníkovi – 2. krok prodeje (${isCash3 ? 'příjmový pokladní doklad' : 'vystavená faktura'}, ${isVat3 ? 'plátce DPH' : 'neplátce DPH'}).`,
+      answer: `${isCash3 ? 'Pokladna' : 'Odběratelé'} / Tržby za zboží${isVat3 ? ', DPH' : ''}`,
+      trapWhy: isVat3 ? 'DPH na výstupu na D druhé.' : '2. krok zachycuje tržbu.',
+    });
+
+    // 4. Service invoice received (plátce vs neplátce)
+    const isVat4 = vatFlag();
+    const isRepair = serviceItem === 'oprava strojního parku';
+    items.push({
+      id: `dyn-e4-${Math.random()}`,
+      type: 'open',
+      category: 'entry',
+      source: isVat4 ? '9. účtování DPH.pdf' : '6. působivé operace.pdf',
+      prompt: `Přijatá faktura od dodavatele za poskytnutou službu (${serviceItem}) (${isVat4 ? 'plátce DPH' : 'neplátce DPH'}).`,
+      answer: `${isRepair ? 'Opravy a udržování' : 'Ostatní služby'}${isVat4 ? ', DPH' : ''} / Dodavatelé`,
+      trapWhy: isRepair ? 'Oprava jde na Opravy a udržování.' : 'Služby na Ostatní služby.',
+    });
+
+    // 5. Způsob B purchase
+    const isMat5 = Math.random() < 0.5;
+    items.push({
+      id: `dyn-e5-${Math.random()}`,
+      type: 'open',
+      category: 'entry',
+      source: '11. nakoupené zásoby.pdf',
+      prompt: `Nákup ${isMat5 ? `materiálu (${matItem})` : `zboží (${goodsItem})`} na fakturu způsobem B (přijatá faktura, neplátce DPH).`,
+      answer: isMat5 ? 'Spotřeba materiálu / Dodavatelé' : 'Prodané zboží / Dodavatelé',
+      trapWhy: 'Způsob B účtuje rovnou do nákladů.',
+    });
+
+    return items;
+  }
+
+  function generateDynamicCalcs() {
+    const calcs = [];
+
+    // 1. Rozvaha – dopočet základního kapitálu
+    const dhm = randInt(400, 1200, 100) * 1000;
+    const mat = randInt(100, 350, 50) * 1000;
+    const bu = randInt(50, 200, 10) * 1000;
+    const poh = randInt(20, 120, 10) * 1000;
+    const sumA = dhm + mat + bu + poh;
+    const isProfit = Math.random() < 0.5;
+    const vh = (isProfit ? 1 : -1) * randInt(40, 120, 20) * 1000;
+    const dod = randInt(30, 150, 10) * 1000;
+    const uver = randInt(100, 400, 50) * 1000;
+    const zk = sumA - (vh + dod + uver);
+    calcs.push({
+      id: `dyn-c1-${Math.random()}`,
+      type: 'open',
+      category: 'calc',
+      source: '3. rozvaha, rozvahové položky.pdf',
+      prompt: `Dopočítejte hodnotu položky Základní kapitál v rozvaze (bez mezer a bez Kč).\nAktiva: DHM ${fmtNum(dhm)}, Materiál ${fmtNum(mat)}, Běžný účet ${fmtNum(bu)}, Pohledávky za odběrateli ${fmtNum(poh)}.\nPasiva: Základní kapitál ???, Výsledek hospodaření (${isProfit ? 'zisk' : 'ztráta'}) ${vh > 0 ? '+' : ''}${fmtNum(vh)}, Dodavatelé ${fmtNum(dod)}, Bankovní úvěr ${fmtNum(uver)}.`,
+      answer: String(zk),
+      trapWhy: isProfit ? 'Zisk snižuje nutný ZK.' : 'Ztráta zvyšuje nutný ZK.',
+    });
+
+    // 2. Výpočet DPH (základní 21 % nebo snížená 12 %)
+    const isReduced = Math.random() < 0.5;
+    const rate = isReduced ? 0.12 : 0.21;
+    const base = randInt(12, 48, 1) * 1000 + 500;
+    const dph = Math.round(base * rate);
+    const total = base + dph;
+    calcs.push({
+      id: `dyn-c2-${Math.random()}`,
+      type: 'open',
+      category: 'calc',
+      source: '9. účtování DPH.pdf',
+      prompt: `Firma je plátce DPH. Vystavuje fakturu odběrateli za prodej zboží se základem daně ${fmtNum(base)} Kč. Vypočítejte DPH ${isReduced ? 've snížené sazbě (12 %)' : 'v základní sazbě (21 %)'} a částku celkem (s mezerou mezi tisíci, formát: DPH: X Kč, celkem: Y Kč).`,
+      answer: `DPH: ${fmtNum(dph)} Kč, celkem: ${fmtNum(total)} Kč`,
+      trapWhy: isReduced ? 'Snížená sazba je 12 %.' : 'Základní sazba je 21 %.',
+    });
+
+    // 3. Konečný stav účtu a strana zůstatku
+    const isAsset = Math.random() < 0.5;
+    if (isAsset) {
+      const ps = randInt(300, 900, 100);
+      const plus = randInt(100, 400, 50);
+      const minus = randInt(100, 350, 50);
+      const ks = ps + plus - minus;
+      calcs.push({
+        id: `dyn-c3-${Math.random()}`,
+        type: 'open',
+        category: 'calc',
+        source: '7. účetní závěrka, uzávěrka.pdf',
+        prompt: `Určete konečný stav na účtu Materiál na skladě a stranu zůstatku (tvar: částka Kč, MD nebo D), jestliže: počáteční stav činil ${ps} Kč, na sklad byl nakoupen materiál za ${plus} Kč, spotřeba materiálu během roku činila ${minus} Kč.`,
+        answer: `${ks} Kč, MD`,
+        trapWhy: 'Materiál je aktivum (zůstatek MD).',
+      });
+    } else {
+      const ps = randInt(40, 90, 10) * 1000;
+      const minus = randInt(10, 30, 5) * 1000;
+      const plus = randInt(15, 45, 5) * 1000;
+      const ks = ps - minus + plus;
+      calcs.push({
+        id: `dyn-c3-${Math.random()}`,
+        type: 'open',
+        category: 'calc',
+        source: '7. účetní závěrka, uzávěrka.pdf',
+        prompt: `Určete konečný stav na účtu Úvěr a stranu zůstatku (tvar: částka s mezerou mezi tisíci Kč, MD nebo D), jestliže: počáteční stav činil ${fmtNum(ps)} Kč, splaceno ${fmtNum(minus)} Kč, přijat nový úvěr ve výši ${fmtNum(plus)} Kč.`,
+        answer: `${fmtNum(ks)} Kč, D`,
+        trapWhy: 'Úvěr je pasivum (zůstatek D).',
+      });
+    }
+
+    return calcs;
+  }
+
+  function pickRemainingItems(allQuestions, count = 22) {
     const nonBlock = allQuestions.filter((q) => !q.blockGroup || q.blockGroup === 'blok3');
-    const entries = shuffle(nonBlock.filter((q) => q.category === 'entry'));
+    const staticEntries = shuffle(nonBlock.filter((q) => q.category === 'entry'));
     const classifications = shuffle(nonBlock.filter((q) => q.category === 'classification'));
-    const calcs = shuffle(nonBlock.filter((q) => q.category === 'calc'));
     const theories = shuffle(nonBlock.filter((q) => q.category === 'theory' && q.blockGroup !== 'blok3'));
     const block3Unused = shuffle(nonBlock.filter((q) => q.blockGroup === 'blok3'));
 
-    // 13 procedural/entry (max 2 simple classifications per rule) + 9 theory/calc
-    const pickedEntries = [...entries.slice(0, 11), ...classifications.slice(0, 2)];
-    const pickedCalcs = calcs.slice(0, 3);
-    const pickedTheories = [...theories, ...block3Unused].slice(0, 22 - pickedEntries.length - pickedCalcs.length);
+    const dynEntries = generateDynamicEntries();
+    const dynCalcs = generateDynamicCalcs();
 
-    return shuffle([...pickedEntries, ...pickedCalcs, ...pickedTheories]).slice(0, 22).map((q) => ({
+    // ~60% procedural/entry (13) and ~40% theory/calc (9) for default 22
+    const targetProc = Math.round(count * 0.6);
+    const targetTheoryCalc = count - targetProc;
+
+    const procPool = shuffle([
+      ...dynEntries,
+      ...staticEntries.slice(0, Math.max(0, targetProc - dynEntries.length - 2)),
+      ...classifications.slice(0, 2),
+    ]).slice(0, targetProc);
+
+    const tcPool = shuffle([
+      ...dynCalcs,
+      ...theories,
+      ...block3Unused,
+    ]).slice(0, targetTheoryCalc);
+
+    return shuffle([...procPool, ...tcPool]).map((q) => ({
       kind: 'single',
       question: q,
     }));
   }
 
-  function generateSharpTest(subjects) {
+  function generateSharpTest(subjects, options = {}) {
+    const totalItems = Math.max(10, Math.min(35, Number(options.totalItems) || 25));
     const summary = subjects.find((s) => s.isSummary) || { questions: subjects.flatMap((s) => s.questions || []) };
     const allQuestions = summary.questions || [];
-    const blockPositions = pickBlockPositions();
-    const blocks = [buildBlock1(allQuestions), buildBlock2(allQuestions), buildBlock3(allQuestions)];
-    const singles = pickRemainingItems(allQuestions);
+    const blockPositions = pickBlockPositions(totalItems);
+    const blocks = [buildBlock1(), buildBlock2(), buildBlock3(allQuestions)];
+    const singles = pickRemainingItems(allQuestions, totalItems - 3);
 
     const items = [];
     let blockIdx = 0;
     let singleIdx = 0;
-    for (let pos = 1; pos <= 25; pos += 1) {
+    for (let pos = 1; pos <= totalItems; pos += 1) {
       if (blockPositions.includes(pos)) {
         items.push({ number: pos, ...blocks[blockIdx++] });
       } else {
@@ -198,6 +553,7 @@
     }
     return {
       createdAt: new Date().toISOString(),
+      totalItems,
       blockPositions,
       items,
     };
@@ -217,10 +573,8 @@
     const user = normalizeText(userRaw);
     const expected = normalizeText(expectedRaw);
     if (!user) return { ok: false, formalWarning: 'Nevyplněno.' };
-
     if (user === expected) return { ok: true, formalWarning: '' };
 
-    // Check formal issues: missing space around /, case/diacritics, or swapped DPH order
     const canonicalUser = stripDiacritics(user.toLowerCase()).replace(/\s*\/\s*/g, ' / ').replace(/\s*,\s*/g, ', ');
     const canonicalExpected = stripDiacritics(expected.toLowerCase()).replace(/\s*\/\s*/g, ' / ').replace(/\s*,\s*/g, ', ');
 
@@ -237,7 +591,6 @@
       };
     }
 
-    // Check swapped DPH order (e.g. "DPH, Materiál / Dodavatelé" instead of "Materiál, DPH / Dodavatelé")
     const partsUser = canonicalUser.split(' / ');
     const partsExpected = canonicalExpected.split(' / ');
     if (partsUser.length === 2 && partsExpected.length === 2) {
@@ -266,7 +619,7 @@
         userText: chosenOpt ? chosenOpt.text : 'Nevyplněno',
         expectedText: correctOpt ? correctOpt.text : '',
         formalWarning: '',
-        explanation: ok ? '' : `Správná volba vychází z pravidel okruhu "${q.source}".`,
+        explanation: ok ? '' : (q.trapWhy || `Správná volba vychází z pravidel okruhu "${q.source}".`),
       };
     }
     if (q.type === 'multi') {
@@ -280,10 +633,9 @@
           : 'Nevyplněno',
         expectedText: (q.options || []).filter((o) => o.correct).map((o) => o.text).join(', '),
         formalWarning: '',
-        explanation: ok ? '' : 'U otázek s více správnými odpověďmi je nutné označit všechny správné možnosti a žádnou chybnou.',
+        explanation: ok ? '' : 'U více správných možností je nutné označit všechny správné a žádnou chybnou.',
       };
     }
-    // open (entry, classification, calc)
     const userRaw = normalizeText(formValues[key] || '');
     if (q.category === 'entry') {
       const res = evaluateEntryAnswer(userRaw, q.answer);
@@ -292,7 +644,7 @@
         userText: userRaw || 'Nevyplněno',
         expectedText: q.answer,
         formalWarning: res.formalWarning,
-        explanation: res.ok ? '' : `Předpis "${q.answer}" vyjadřuje stranu Má dáti (MD) a stranu Dal (D) dle účtového rozvrhu.`,
+        explanation: res.ok ? '' : (q.trapWhy || `Předpis "${q.answer}" vyjadřuje stranu Má dáti (MD) a stranu Dal (D).`),
       };
     }
     if (q.category === 'calc') {
@@ -300,14 +652,14 @@
       const cleanExpected = normalizeText(q.answer).replace(/\s+/g, '').replace(/kč/gi, '');
       const ok = cleanUser === cleanExpected;
       const spaceWarning = !ok ? '' : (/\d{4,}/.test(q.answer) || /\d+\s\d{3}/.test(q.answer)) && !/\d+\s\d{3}/.test(userRaw) && /\d{4,}/.test(userRaw)
-        ? 'Pozor na formát čísel v Moodlu (některé úlohy vyžadují mezeru mezi tisíci, jiné bez mezer dle zadání).'
+        ? 'Pozor na mezeru mezi tisíci v Moodlu.'
         : '';
       return {
         ok,
         userText: userRaw || 'Nevyplněno',
         expectedText: q.answer,
         formalWarning: spaceWarning,
-        explanation: ok ? '' : `Zkontrolujte postup výpočtu podle zadání (${q.source}).`,
+        explanation: ok ? '' : (q.trapWhy || `Zkontrolujte postup výpočtu (${q.source}).`),
       };
     }
     const ok = stripDiacritics(userRaw.toLowerCase()) === stripDiacritics(normalizeText(q.answer).toLowerCase());
@@ -324,7 +676,7 @@
     const lines = [
       '# Ostrý zápočtový test – Ekopod',
       '',
-      `Pozice bloků: ${test.blockPositions.join(', ')}`,
+      `Položek: ${test.totalItems} | Pozice bloků: ${test.blockPositions.join(', ')}`,
       '',
     ];
     test.items.forEach((item) => {
@@ -349,19 +701,19 @@
       if (item.kind === 'block') {
         lines.push(`### Položka ${item.number} (${item.title})`);
         item.subquestions.forEach((sub) => {
-          lines.push(`- **${sub.letter})** ${sub.answer}`);
+          lines.push(`- **${sub.letter})** ${sub.answer}${sub.trapWhy ? ` _(${sub.trapWhy})_` : ''}`);
         });
         lines.push('');
       }
     });
-    lines.push('| # | Odpověď |', '|---|---|');
+    lines.push('| # | Odpověď | Proč |', '|---|---|---|');
     test.items.forEach((item) => {
       if (item.kind === 'single') {
         const q = item.question;
         const ans = q.options?.length
           ? q.options.filter((o) => o.correct).map((o) => o.text).join(', ')
           : q.answer;
-        lines.push(`| ${item.number} | ${ans} |`);
+        lines.push(`| ${item.number} | ${ans} | ${q.trapWhy || ''} |`);
       }
     });
     return lines.join('\n');
@@ -430,7 +782,7 @@
               userText: userRaw || 'Nevyplněno',
               expectedText: sub.answer,
               formalWarning,
-              explanation: ok ? '' : sub.explanation,
+              explanation: ok ? (sub.trapWhy || '') : `${sub.trapWhy ? `${sub.trapWhy} ` : ''}${sub.explanation}`,
             };
           });
           return { number: item.number, kind: 'block', title: item.title, subResults };
@@ -469,7 +821,7 @@
           return `
             <article class="sharp-item is-block">
               <div class="sharp-item-head">
-                <span class="badge">Položka ${item.number} / 25 · BLOK</span>
+                <span class="badge">Položka ${item.number} / ${currentTest.totalItems} · BLOK</span>
                 <span class="muted">5 podotázek</span>
               </div>
               <h3>${escapeHtml(item.title)}</h3>
@@ -506,7 +858,7 @@
         return `
           <article class="sharp-item">
             <div class="sharp-item-head">
-              <span class="badge">Položka ${item.number} / 25</span>
+              <span class="badge">Položka ${item.number} / ${currentTest.totalItems}</span>
               <span class="muted">${escapeHtml(q.source)}</span>
             </div>
             <p class="sharp-prompt">${highlightDecisiveTerms(q.prompt)}</p>
@@ -573,9 +925,9 @@
         <section class="sharp-shell">
           <div class="sharp-toolbar">
             <div>
-              <p class="eyebrow">Moodle simulace · 25 položek · 3 bloky po 5 podotázkách</p>
+              <p class="eyebrow">Moodle simulace · ${currentTest.totalItems} položek · 3 bloky po 5 podotázkách</p>
               <h2>Ostrý zápočtový test</h2>
-              <p class="muted">Pozice bloků (náhodné, nesousedící): ${currentTest.blockPositions.join(', ')}. Tučně jsou zvýrazněny rozhodující údaje.</p>
+              <p class="muted">Pozice bloků (náhodné, nesousedící): ${currentTest.blockPositions.join(', ')}. Každé vygenerování obmění čísla, předměty, varianty DPH/způsobů i chytáky.</p>
             </div>
             <div class="sharp-actions">
               <button id="sharpRegenBtn" class="button button-secondary" type="button">Vygenerovat nový test</button>
