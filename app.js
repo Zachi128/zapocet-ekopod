@@ -101,8 +101,9 @@
         type,
         prompt: normalizeQuestionText(question.prompt),
         answer: question.answer ? normalizeQuestionText(question.answer) : question.answer,
-        options: (question.options || []).map((option) => ({
+        options: (question.options || []).map((option, index) => ({
           ...option,
+          letter: option.letter || option.key || String.fromCharCode(97 + index),
           text: normalizeQuestionText(option.text),
         })),
       };
