@@ -997,12 +997,18 @@
       revealed: false,
     };
     const revealed = Boolean(answer.revealed);
+    const trimmedUser = String(answer.text || '').trim();
+    const trimmedExpected = String(question.answer || '').trim();
+    const isExactMatch = trimmedUser === trimmedExpected;
 
     const answerMarkup = revealed
       ? `
         <div class="answer-panel">
           <h3>Správná odpověď</h3>
           <p>${escapeHtml(question.answer)}</p>
+          <p class="result-pill ${isExactMatch ? 'is-correct' : 'is-wrong'}" style="margin-top: 10px; display: inline-block;">
+            ${isExactMatch ? 'Tvoje odpověď sedí na znak přesně' : 'Tvoje odpověď nesedí na znak přesně'}
+          </p>
         </div>
         <div class="answer-row open-result-row" tabindex="-1">
           <button class="button button-danger" type="button" data-open-result="false">← Neumím</button>
@@ -1079,7 +1085,7 @@
       if (event.key !== 'Enter' || event.shiftKey) return;
       event.preventDefault();
       if (revealed) {
-        submitOpenResult(true);
+        submitOpenResult(String(textarea.value || '').trim() === String(question.answer || '').trim());
       } else {
         revealAnswer();
       }
@@ -1102,9 +1108,14 @@
           submitOpenResult(false);
         }
 
-        if (event.key === 'ArrowRight' || (event.key === 'Enter' && !event.shiftKey && event.target?.dataset?.openResult !== 'false')) {
+        if (event.key === 'ArrowRight') {
           event.preventDefault();
           submitOpenResult(true);
+        }
+
+        if (event.key === 'Enter' && !event.shiftKey && event.target?.dataset?.openResult !== 'false') {
+          event.preventDefault();
+          submitOpenResult(String(textarea.value || '').trim() === String(question.answer || '').trim());
         }
       };
     } else {
