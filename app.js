@@ -279,9 +279,15 @@
     return state.subject.sets.find((set) => set.id === state.filter) || state.subject.sets[0];
   }
 
+  function matchesSet(question, set) {
+    if (!set.types.includes(question.type)) return false;
+    if (set.subtype && question.subtype !== set.subtype) return false;
+    return true;
+  }
+
   function filteredQuestions() {
     const set = currentSet();
-    return currentSubjectQuestions().filter((question) => set.types.includes(question.type));
+    return currentSubjectQuestions().filter((question) => matchesSet(question, set));
   }
 
   function takeRandomQuestion() {
@@ -502,7 +508,7 @@
       .filter((set) => set.id !== 'all')
       .map((set) => ({
         label: set.label,
-        count: subject.questions.filter((question) => set.types.includes(question.type)).length,
+        count: subject.questions.filter((question) => matchesSet(question, set)).length,
       }));
 
     return `
@@ -570,7 +576,7 @@
   function renderTotals() {
     elements.sourceList.innerHTML = state.subject.sets
       .map((set) => {
-        const count = state.subject.questions.filter((question) => set.types.includes(question.type)).length;
+        const count = state.subject.questions.filter((question) => matchesSet(question, set)).length;
         return `
           <div>
             <dt>${escapeHtml(set.label)}</dt>
