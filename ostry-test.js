@@ -580,31 +580,29 @@
   }
 
   function evaluateEntryAnswer(userRaw, expectedRaw) {
-    const user = normalizeText(userRaw);
-    const expected = normalizeText(expectedRaw);
+    const user = String(userRaw ?? '').trim();
+    const expected = String(expectedRaw ?? '').trim();
     if (!user) return { ok: false, formalWarning: 'Nevyplněno.' };
     if (user === expected) return { ok: true, formalWarning: '' };
 
     const canonicalUser = stripDiacritics(user.toLowerCase())
       .replace(/\s*\/\s*/g, ' / ')
-      .replace(/\s*,\s*/g, ', ')
-      .replace(/\baktivace vnitropodnikových služeb\b/g, 'aktivace vp sluzeb')
-      .replace(/\baktivace vnitropodnikovych sluzeb\b/g, 'aktivace vp sluzeb');
+      .replace(/\s*,\s*/g, ', ');
     const canonicalExpected = stripDiacritics(expected.toLowerCase())
       .replace(/\s*\/\s*/g, ' / ')
-      .replace(/\s*,\s*/g, ', ')
-      .replace(/\baktivace vnitropodnikovych sluzeb\b/g, 'aktivace vp sluzeb');
+      .replace(/\s*,\s*/g, ', ');
 
     if (canonicalUser === canonicalExpected) {
       const warnings = [];
-      if (/[^\s]\/|\/[^\s]/.test(user)) warnings.push('chybí mezera před nebo za lomítkem (`MD / D`)');
-      if (user.toLowerCase() === expected.toLowerCase() && user !== expected) warnings.push('rozdíl ve velikosti písmen');
+      if (/[^\s]\/|\/[^\s]/.test(user)) warnings.push('mezera před/za lomítkem (`MD / D`)');
+      if (/\s{2,}/.test(user)) warnings.push('přebytečné mezery');
+      if (user.toLowerCase() === expected.toLowerCase() && user !== expected) warnings.push('velikost písmen');
       if (stripDiacritics(user.toLowerCase()) === stripDiacritics(expected.toLowerCase()) && user.toLowerCase() !== expected.toLowerCase()) {
-        warnings.push('chybějící nebo jiná diakritika');
+        warnings.push('diakritika');
       }
       return {
-        ok: true,
-        formalWarning: warnings.length ? `Moodle by mohl strhnout body za formát: ${warnings.join(', ')}.` : '',
+        ok: false,
+        formalWarning: `Neuznáno (Moodle porovnává text na znak přesně): ${warnings.join(', ') || 'odlišný zápis'}.`,
       };
     }
 
@@ -653,39 +651,39 @@
         explanation: ok ? '' : 'U více správných možností je nutné označit všechny správné a žádnou chybnou.',
       };
     }
-    const userRaw = normalizeText(formValues[key] || '');
+    const userRaw = String(formValues[key] ?? '').trim();
+    const expectedRaw = String(q.answer ?? '').trim();
     if (q.category === 'entry') {
-      const res = evaluateEntryAnswer(userRaw, q.answer);
+      const res = evaluateEntryAnswer(userRaw, expectedRaw);
       return {
         ok: res.ok,
         userText: userRaw || 'Nevyplněno',
-        expectedText: q.answer,
+        expectedText: expectedRaw,
         formalWarning: res.formalWarning,
-        explanation: res.ok ? '' : (q.trapWhy || `Předpis "${q.answer}" vyjadřuje stranu Má dáti (MD) a stranu Dal (D).`),
+        explanation: res.ok ? '' : (q.trapWhy || `Předpis "${expectedRaw}" vyjadřuje stranu Má dáti (MD) a stranu Dal (D).`),
       };
     }
     if (q.category === 'calc') {
-      const cleanUser = userRaw.replace(/\s+/g, '').replace(/kč/gi, '');
-      const cleanExpected = normalizeText(q.answer).replace(/\s+/g, '').replace(/kč/gi, '');
-      const ok = cleanUser === cleanExpected;
-      const spaceWarning = !ok ? '' : (/\d{4,}/.test(q.answer) || /\d+\s\d{3}/.test(q.answer)) && !/\d+\s\d{3}/.test(userRaw) && /\d{4,}/.test(userRaw)
-        ? 'Pozor na mezeru mezi tisíci v Moodlu.'
-        : '';
+      const ok = userRaw === expectedRaw;
       return {
         ok,
         userText: userRaw || 'Nevyplněno',
-        expectedText: q.answer,
-        formalWarning: spaceWarning,
+        expectedText: expectedRaw,
+        formalWarning: !ok && userRaw.replace(/\s+/g, '') === expectedRaw.replace(/\s+/g, '')
+          ? 'Neuznáno (Moodle porovnává text na znak přesně): zkontrolujte mezery nebo jednotky.'
+          : '',
         explanation: ok ? '' : (q.trapWhy || `Zkontrolujte postup výpočtu (${q.source}).`),
       };
     }
-    const ok = stripDiacritics(userRaw.toLowerCase()) === stripDiacritics(normalizeText(q.answer).toLowerCase());
+    const ok = userRaw === expectedRaw;
     return {
       ok,
       userText: userRaw || 'Nevyplněno',
-      expectedText: q.answer,
-      formalWarning: '',
-      explanation: ok ? '' : `Rozvahová položka patří mezi ${q.answer === 'aktivum' ? 'aktiva (majetek)' : 'pasiva (zdroje financování)'}.`,
+      expectedText: expectedRaw,
+      formalWarning: !ok && stripDiacritics(userRaw.toLowerCase()) === stripDiacritics(expectedRaw.toLowerCase())
+        ? 'Neuznáno (Moodle porovnává text na znak přesně): zkontrolujte velikost písmen a diakritiku.'
+        : '',
+      explanation: ok ? '' : `Rozvahová položka patří mezi ${expectedRaw === 'aktivum' ? 'aktiva (majetek)' : 'pasiva (zdroje financování)'}.`,
     };
   }
 
@@ -780,17 +778,21 @@
           const subResults = item.subquestions.map((sub) => {
             total += 1;
             const name = `item-${item.number}-${sub.letter}`;
-            const userRaw = normalizeText(formValues[name] || '');
+            const userRaw = String(formValues[name] ?? '').trim();
+            const expectedRaw = String(sub.answer ?? '').trim();
             let ok = false;
             let formalWarning = '';
             if (sub.type === 'boolean') {
-              ok = userRaw === sub.answer;
+              ok = userRaw === expectedRaw;
             } else if (sub.type === 'entry') {
-              const res = evaluateEntryAnswer(userRaw, sub.answer);
+              const res = evaluateEntryAnswer(userRaw, expectedRaw);
               ok = res.ok;
               formalWarning = res.formalWarning;
             } else {
-              ok = userRaw.replace(/\s+/g, '') === normalizeText(sub.answer).replace(/\s+/g, '');
+              ok = userRaw === expectedRaw;
+              if (!ok && userRaw.replace(/\s+/g, '') === expectedRaw.replace(/\s+/g, '')) {
+                formalWarning = 'Neuznáno (Moodle porovnává text na znak přesně): zkontrolujte mezery.';
+              }
             }
             if (ok) earned += 1;
             return {
