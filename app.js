@@ -1012,7 +1012,7 @@
         </div>
         <div class="answer-row open-result-row" tabindex="-1">
           <button class="button button-danger" type="button" data-open-result="false">← Neumím</button>
-          <button class="button button-success" type="button" data-open-result="true">Umím →</button>
+          <button class="button button-success" type="button" data-open-result="true" ${isExactMatch ? '' : 'disabled'}>Umím →</button>
         </div>
       `
       : '';
@@ -1084,6 +1084,7 @@
     textarea.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' || event.shiftKey) return;
       event.preventDefault();
+      event.stopPropagation();
       if (revealed) {
         submitOpenResult(String(textarea.value || '').trim() === String(question.answer || '').trim());
       } else {
@@ -1110,11 +1111,14 @@
 
         if (event.key === 'ArrowRight') {
           event.preventDefault();
-          submitOpenResult(true);
+          if (String(textarea.value || '').trim() === String(question.answer || '').trim()) {
+            submitOpenResult(true);
+          }
         }
 
         if (event.key === 'Enter' && !event.shiftKey && event.target?.dataset?.openResult !== 'false') {
           event.preventDefault();
+          event.stopPropagation();
           submitOpenResult(String(textarea.value || '').trim() === String(question.answer || '').trim());
         }
       };
