@@ -6,6 +6,7 @@
     topEyebrow: document.querySelector('#topEyebrow'),
     appTitle: document.querySelector('#appTitle'),
     homeBtn: document.querySelector('#homeBtn'),
+    themeToggleBtn: document.querySelector('#themeToggleBtn'),
     scorebar: document.querySelector('#scorebar'),
     answeredCount: document.querySelector('#answeredCount'),
     correctCount: document.querySelector('#correctCount'),
@@ -35,6 +36,7 @@
   };
 
   const PROGRESS_STORAGE_KEY = 'zapocet-ekopod-progress-v1';
+  const THEME_STORAGE_KEY = 'zapocet-ekopod-theme-v1';
   const defaultSets = {
     statistika: [
       { id: 'all', label: 'Vše', types: ['choice', 'open'] },
@@ -759,6 +761,8 @@
     updatePreviousButton();
     updateSkipButton();
 
+    elements.navRow.querySelector('#revealAnswerBtn')?.remove();
+    setHidden(elements.prevBtn, false);
     if (question.type === 'choice') renderChoice(question);
     if (question.type === 'open') renderOpen(question);
     if (question.type === 'multi') renderMulti(question);
@@ -1013,8 +1017,8 @@
         ${renderQuestionTable(question)}
         <textarea id="openAnswer" class="open-answer" placeholder="Moje odpověď">${escapeHtml(answer.text || '')}</textarea>
         <div class="answer-row">
-          <button id="revealAnswerBtn" class="button button-soft" type="button" ${revealed ? 'disabled' : ''}>
-            ${revealed ? 'Odpověď zobrazena' : 'Zobrazit odpověď'}
+          <button id="prevInlineBtn" class="button button-ghost" type="button" ${latestAttempt() ? '' : 'disabled'}>
+            Předchozí otázka
           </button>
           ${
             typeof answer.correct === 'boolean'
@@ -1025,6 +1029,15 @@
         ${answerMarkup}
       </article>
     `;
+
+    setHidden(elements.prevBtn, true);
+    const revealBtn = document.createElement('button');
+    revealBtn.id = 'revealAnswerBtn';
+    revealBtn.className = 'button button-soft';
+    revealBtn.type = 'button';
+    revealBtn.disabled = revealed;
+    revealBtn.textContent = revealed ? 'Odpověď zobrazena' : 'Zobrazit odpověď';
+    elements.navRow.insertBefore(revealBtn, elements.skipBtn);
 
     const textarea = elements.questionHost.querySelector('#openAnswer');
     const focusOpenResults = () => {
@@ -1072,7 +1085,8 @@
       }
     });
 
-    elements.questionHost.querySelector('#revealAnswerBtn').addEventListener('click', revealAnswer);
+    elements.questionHost.querySelector('#prevInlineBtn').addEventListener('click', openPreviousModal);
+    revealBtn.addEventListener('click', revealAnswer);
 
     elements.questionHost.querySelectorAll('[data-open-result]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1292,6 +1306,39 @@
       </ul>
     `;
   }
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    if (elements.themeToggleBtn) {
+      elements.themeToggleBtn.textContent = isDark ? '☀️ Světlý' : '🌙 Tmavý';
+      elements.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    }
+  }
+
+  function initTheme() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
+    const preferredDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved || (preferredDark ? 'dark' : 'light'));
+  }
+
+  elements.themeToggleBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  });
+
+  initTheme();
 
   elements.homeBtn.addEventListener('click', () => renderHome());
   elements.resetBtn.addEventListener('click', startNewTest);

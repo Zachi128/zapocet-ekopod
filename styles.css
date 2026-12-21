@@ -1065,3 +1065,63 @@ h2 {
   font-weight: 700;
   background: var(--bg);
 }
+
+
+/* Dark mode */
+:root[data-theme="dark"] {
+  --bg: #111618;
+  --panel: #192023;
+  --ink: #e8eef0;
+  --muted: #98a4aa;
+  --line: #2a3439;
+  --line-strong: #3c4950;
+  --accent: #0f766e;
+  --accent-quiet: rgba(20, 184, 166, 0.16);
+  --amber: #f59e0b;
+  --amber-quiet: rgba(245, 158, 11, 0.16);
+  --ok: #34d399;
+  --ok-quiet: rgba(52, 211, 153, 0.16);
+  --bad: #f87171;
+  --bad-quiet: rgba(248, 113, 113, 0.16);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.theme-toggle {
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .button-secondary {
+  background: #222c30;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:root[data-theme="dark"] .open-answer,
+:root[data-theme="dark"] .sharp-input {
+  background: #141a1d;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:root[data-theme="dark"] .balance-table {
+  border-color: var(--line-strong);
+}
+
+:root[data-theme="dark"] .sharp-table tr.is-ok td:nth-child(2) {
+  color: var(--ok);
+}
+
+:root[data-theme="dark"] .sharp-table tr.is-err td:nth-child(2) {
+  color: var(--bad);
+}
+
+:root[data-theme="dark"] .sharp-warn {
+  color: var(--amber);
+}
