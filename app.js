@@ -50,12 +50,28 @@
     ],
   };
 
+  const SUBJECT_GROUPS = [
+    {
+      id: 'ekopod',
+      name: 'Ekonomika podniku',
+      eyebrow: 'Databanka Ekopod · 14 PDF + 2 souhrny + Ostrý test',
+      description: 'Všech 14 okruhů z účetnictví a ekonomiky podniku, souhrnný okruh, souhrn teorie a generátor ostrého zápočtového testu.',
+    },
+    {
+      id: 'web-design',
+      name: 'Web design',
+      eyebrow: 'Databanka Web design · 4 PDF + souhrn',
+      description: 'Přípravný test na zápočet, hlavní databanka Web design, zkouška 2026, zkouškové otázky v TC a souhrnný okruh.',
+    },
+  ];
+
   const subjects = normalizeSubjects(rawData);
   const savedProgress = loadSavedProgress();
 
   const state = {
     view: 'home',
     mode: 'practice',
+    group: null,
     subject: null,
     filter: 'all',
     queue: [],
@@ -71,6 +87,7 @@
     if (Array.isArray(data.subjects)) {
       return data.subjects.map((subject) => ({
         ...subject,
+        subjectGroup: subject.subjectGroup || 'ekopod',
         sets: subject.sets || defaultSets.statistika,
         questions: normalizeQuestions(subject.questions || [], subject.id),
       }));
@@ -414,27 +431,75 @@
     elements.successCount.textContent = `${successRate(correct, scored.length)} %`;
   }
 
+  function currentGroupMeta() {
+    return SUBJECT_GROUPS.find((g) => g.id === state.group) || null;
+  }
+
   function updateHeader() {
     if (state.view === 'home') {
-      elements.topEyebrow.textContent = 'Rozcestník';
-      elements.appTitle.textContent = 'Zápočet Ekopod';
-      setHidden(elements.homeBtn, true);
+      const group = currentGroupMeta();
+      if (group) {
+        elements.topEyebrow.textContent = 'Předmět';
+        elements.appTitle.textContent = group.name;
+      } else {
+        elements.topEyebrow.textContent = 'Rozcestník';
+        elements.appTitle.textContent = 'Předměty a testy';
+      }
+      setHidden(elements.homeBtn, !group);
+      elements.homeBtn.textContent = group ? 'Všechny předměty' : 'Rozcestník';
       setHidden(elements.scorebar, true);
       return;
     }
 
     if (state.view === 'sharp-test') {
-      elements.topEyebrow.textContent = 'Moodle simulace';
+      elements.topEyebrow.textContent = 'Ekonomika podniku · Moodle simulace';
       elements.appTitle.textContent = 'Ostrý zápočtový test';
+      elements.homeBtn.textContent = 'Rozcestník';
       setHidden(elements.homeBtn, false);
       setHidden(elements.scorebar, true);
       return;
     }
 
-    elements.topEyebrow.textContent = state.subject?.isSummary ? 'Souhrnný okruh' : 'Okruh z databanky';
+    const group = SUBJECT_GROUPS.find((g) => g.id === state.subject?.subjectGroup);
+    elements.topEyebrow.textContent = `${group ? `${group.name} · ` : ''}${state.subject?.isSummary ? 'Souhrnný okruh' : 'Okruh z databanky'}`;
     elements.appTitle.textContent = state.subject.name;
+    elements.homeBtn.textContent = 'Rozcestník';
     setHidden(elements.homeBtn, false);
     setHidden(elements.scorebar, false);
+  }
+
+  function renderGroupCard(group) {
+    const groupSubjects = subjects.filter((s) => s.subjectGroup === group.id);
+    const nonSummary = groupSubjects.filter((s) => !s.isSummary);
+    const totalQuestions = nonSummary.reduce((sum, s) => sum + s.questions.length, 0);
+    const masteredQuestions = nonSummary.reduce((sum, s) => sum + savedMasteredForQuestions(s, s.questions), 0);
+    const percent = successRate(masteredQuestions, totalQuestions);
+
+    return `
+      <article class="subject-card">
+        <div>
+          <p class="eyebrow">${escapeHtml(group.eyebrow)}</p>
+          <h3>${escapeHtml(group.name)}</h3>
+          <p class="muted">${escapeHtml(group.description)}</p>
+          <p class="subject-progress">Uloženo: ${masteredQuestions} / ${totalQuestions} (${percent} %)</p>
+        </div>
+        <dl class="mini-stats">
+          <div><dt>Sad k procvičení</dt><dd>${groupSubjects.length}</dd></div>
+          <div><dt>Unikátních otázek v databance</dt><dd>${totalQuestions}</dd></div>
+        </dl>
+        <button class="button button-primary" type="button" data-group="${escapeHtml(group.id)}">
+          Otevřít předmět
+        </button>
+      </article>
+    `;
+  }
+
+  function openSubjectGroup(groupId, options = {}) {
+    state.group = groupId;
+    if (!options.fromPopState) {
+      history.pushState({ view: 'home', group: groupId }, '', `#predmet/${groupId}`);
+    }
+    renderHome(true);
   }
 
   function renderHome(fromPopState = false) {
@@ -442,8 +507,11 @@
     closePreviousModal();
     state.view = 'home';
     state.mode = 'practice';
-    if (!fromPopState && window.location.hash && window.location.hash !== '#') {
-      history.pushState({ view: 'home' }, '', '#');
+    if (!fromPopState) {
+      const targetHash = state.group ? `#predmet/${state.group}` : '#';
+      if ((window.location.hash || '#') !== targetHash) {
+        history.pushState({ view: 'home', group: state.group }, '', targetHash);
+      }
     }
     updateHeader();
     elements.layout.classList.add('is-home');
@@ -452,8 +520,29 @@
     setHidden(elements.progressTrack, true);
     setHidden(elements.navRow, true);
 
-    elements.questionHost.innerHTML = `
-      <section class="home-panel">
+    if (!state.group) {
+      elements.questionHost.innerHTML = `
+        <section class="home-panel">
+          <div class="home-copy">
+            <p class="eyebrow">Vyber předmět</p>
+            <h2>Co chceš studovat?</h2>
+          </div>
+          <div class="subject-grid">
+            ${SUBJECT_GROUPS.map(renderGroupCard).join('')}
+          </div>
+        </section>
+      `;
+
+      elements.questionHost.querySelectorAll('[data-group]').forEach((button) => {
+        button.addEventListener('click', () => openSubjectGroup(button.dataset.group));
+      });
+      return;
+    }
+
+    const group = currentGroupMeta();
+    const groupSubjects = subjects.filter((s) => s.subjectGroup === state.group);
+    const sharpBannerHtml = state.group === 'ekopod'
+      ? `
         <div class="sharp-banner">
           <div>
             <p class="eyebrow">Simulace zápočtu podle Moodlu</p>
@@ -462,12 +551,18 @@
           </div>
           <button id="startSharpTestBtn" class="button button-primary" type="button">Vygenerovat ostrý test</button>
         </div>
+      `
+      : '';
+
+    elements.questionHost.innerHTML = `
+      <section class="home-panel">
+        ${sharpBannerHtml}
         <div class="home-copy">
-          <p class="eyebrow">Databanka Ekopod (14 PDF + souhrn)</p>
+          <p class="eyebrow">${escapeHtml(group?.eyebrow || '')}</p>
           <h2>Co chceš procvičovat?</h2>
         </div>
         <div class="subject-grid">
-          ${subjects.map(renderSubjectCard).join('')}
+          ${groupSubjects.map(renderSubjectCard).join('')}
         </div>
       </section>
     `;
@@ -486,6 +581,7 @@
     clearPendingAdvance();
     closePreviousModal();
     state.view = 'sharp-test';
+    state.group = 'ekopod';
     state.subject = null;
     if (!options.fromPopState) {
       history.pushState({ view: 'sharp-test' }, '', '#ostry-test');
@@ -535,6 +631,7 @@
     const subject = subjects.find((candidate) => candidate.id === subjectId);
     if (!subject) return;
 
+    state.group = subject.subjectGroup || 'ekopod';
     if (!options.fromPopState) {
       history.pushState({ view: 'quiz', subjectId }, '', `#${subjectId}`);
     }
@@ -1355,7 +1452,14 @@
 
   initTheme();
 
-  elements.homeBtn.addEventListener('click', () => renderHome());
+  elements.homeBtn.addEventListener('click', () => {
+    if (state.view === 'home' && state.group) {
+      state.group = null;
+      renderHome();
+      return;
+    }
+    renderHome();
+  });
   elements.resetBtn.addEventListener('click', startNewTest);
   elements.answersBtn.addEventListener('click', showAnswerOverview);
   elements.prevBtn.addEventListener('click', openPreviousModal);
@@ -1368,6 +1472,28 @@
     if (event.key === 'Escape' && !elements.previousModal.classList.contains('is-hidden')) closePreviousModal();
   });
 
+  function navigateFromHash(hashValue) {
+    const hash = String(hashValue || '').replace(/^#/, '');
+    if (hash === 'ostry-test') {
+      startSharpTest({ fromPopState: true });
+      return;
+    }
+    if (hash.startsWith('predmet/')) {
+      const groupId = hash.slice('predmet/'.length);
+      if (SUBJECT_GROUPS.some((g) => g.id === groupId)) {
+        state.group = groupId;
+        renderHome(true);
+        return;
+      }
+    }
+    if (hash && subjects.some((s) => s.id === hash)) {
+      startSubject(hash, { fromPopState: true });
+      return;
+    }
+    state.group = null;
+    renderHome(true);
+  }
+
   window.addEventListener('popstate', (event) => {
     const navState = event.state;
     if (navState?.view === 'quiz' && navState.subjectId) {
@@ -1378,25 +1504,14 @@
       startSharpTest({ fromPopState: true });
       return;
     }
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash === 'ostry-test') {
-      startSharpTest({ fromPopState: true });
+    if (navState?.view === 'home') {
+      state.group = navState.group || null;
+      renderHome(true);
       return;
     }
-    if (hash && subjects.some((s) => s.id === hash)) {
-      startSubject(hash, { fromPopState: true });
-      return;
-    }
-    renderHome(true);
+    navigateFromHash(window.location.hash);
   });
 
-  history.replaceState({ view: 'home' }, '', window.location.hash || '#');
-  const initialHash = window.location.hash.replace(/^#/, '');
-  if (initialHash === 'ostry-test') {
-    startSharpTest({ fromPopState: true });
-  } else if (initialHash && subjects.some((s) => s.id === initialHash)) {
-    startSubject(initialHash, { fromPopState: true });
-  } else {
-    renderHome(true);
-  }
+  history.replaceState({ view: 'home', group: null }, '', window.location.hash || '#');
+  navigateFromHash(window.location.hash);
 })();

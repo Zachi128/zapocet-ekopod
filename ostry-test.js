@@ -545,7 +545,9 @@
 
   function generateSharpTest(subjects, options = {}) {
     const totalItems = Math.max(10, Math.min(35, Number(options.totalItems) || 25));
-    const summary = subjects.find((s) => s.isSummary) || { questions: subjects.flatMap((s) => s.questions || []) };
+    const summary = subjects.find((s) => s.id === '15-souhrn-ekopod')
+      || subjects.find((s) => s.isSummary)
+      || { questions: subjects.flatMap((s) => s.questions || []) };
     const allQuestions = summary.questions || [];
     const blockPositions = pickBlockPositions(totalItems);
     const blocks = [buildBlock1(), buildBlock2(), buildBlock3(allQuestions)];
